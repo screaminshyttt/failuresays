@@ -60,7 +60,7 @@ const DEFAULT_PAGES = {
     },
     marquee: [],
     sections: [
-      { eyebrow: '01 — Fresh', title: 'Latest Articles', description: 'The most recent pieces.', href: '/blog' },
+      { title: 'Latest Articles', href: '/blog' },
     ],
   },
   blog: {

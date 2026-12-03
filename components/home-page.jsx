@@ -31,7 +31,7 @@ const HOME_DEFAULTS = {
     ctaSecondaryLabel: '', ctaSecondaryHref: '',
   },
   sections: [
-    { eyebrow: '01 — Fresh', title: 'Latest Articles', description: 'The most recent pieces.', href: '/blog' },
+    { title: 'Latest Articles', href: '/blog' },
   ],
 }
 
@@ -106,14 +106,14 @@ export default function HomePage({ initialPage = null, initialArticles = null })
       </section>
 
       {/* LATEST ARTICLES - first one dark card, rest normal. Uses distinct 'stone' tone. */}
-      <SectionShell eyebrow={S(0).eyebrow} title={S(0).title} href={S(0).href} description={S(0).description} tone="stone">
+      <SectionShell title={S(0).title} href={S(0).href} tone="stone">
         <LatestGrid articles={all.slice(0, 6)} loading={loading} />
       </SectionShell>
     </div>
   )
 }
 
-function SectionShell({ eyebrow, title, href, description, children, tone = 'paper' }) {
+function SectionShell({ title, href, children, tone = 'paper' }) {
   const bg =
     tone === 'cream' ? 'bg-cream' :
     tone === 'stone' ? 'bg-white/60' :
@@ -124,9 +124,7 @@ function SectionShell({ eyebrow, title, href, description, children, tone = 'pap
       <div className="container-editorial">
         <FadeUp>
           <div className="text-center flex flex-col items-center">
-            <div className="section-index"><b>{eyebrow}</b></div>
-            <h2 className="display mt-4 text-5xl md:text-7xl">{title}</h2>
-            {description && <p className="mt-4 mx-auto max-w-xl text-muted">{description}</p>}
+            <h2 className="display text-5xl md:text-7xl">{title}</h2>
             {href && <Link href={href} className="inline-flex items-center gap-1.5 mt-6 text-xs uppercase tracking-[0.24em] link-underline">View all <span className="text-lime">&rarr;</span></Link>}
           </div>
         </FadeUp>
