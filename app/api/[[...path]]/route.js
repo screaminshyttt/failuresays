@@ -14,17 +14,6 @@ export const revalidate = 0
 function json(data, init = {}) { return NextResponse.json(data, init) }
 function bad(msg, code = 400) { return json({ error: msg }, { status: code }) }
 
-const DEFAULT_CATEGORIES = [
-  { slug: 'startup-analyses', label: 'Startup Analyses', desc: 'Breakdowns of how startups grow, stall, or break.' },
-  { slug: 'company-analyses', label: 'Company Analyses', desc: 'Deep dives into how successful companies operate and compete.' },
-  { slug: 'business-strategy', label: 'Business Strategy', desc: 'Analysis of strategic decisions and competitive positioning.' },
-  { slug: 'industry-research', label: 'Industry Research', desc: 'Market trends, dynamics, and sector-specific insights.' },
-  { slug: 'founder-perspectives', label: 'Founder Perspectives', desc: 'Leadership lessons and founder decision-making frameworks.' },
-  { slug: 'venture-capital', label: 'Venture Capital', desc: 'Investment trends, funding rounds, and VC ecosystem coverage.' },
-  { slug: 'lessons-from-failure', label: 'Lessons from Failure', desc: 'What went wrong, why it happened, and what we can learn.' },
-  { slug: 'blog', label: 'Blog', desc: 'Essays on business, innovation, and entrepreneurial thinking.' },
-]
-
 // Visibility filter for public reads: published, or scheduled whose time passed, or legacy published:true
 function visibilityFilter() {
   const now = new Date().toISOString()
@@ -33,13 +22,6 @@ function visibilityFilter() {
     { status: 'scheduled', scheduledAt: { $lte: now } },
     { status: { $exists: false }, published: true },
   ] }
-}
-
-async function ensureCategories(categories) {
-  const count = await categories.countDocuments()
-  if (count === 0) {
-    await categories.insertMany(DEFAULT_CATEGORIES.map(c => ({ id: uuid(), ...c })))
-  }
 }
 
 const DEFAULT_PAGES = {
@@ -73,28 +55,17 @@ const DEFAULT_PAGES = {
       eyebrow: 'FailureSays \u00b7 Est. 2026',
       intro: 'Venture capital, startup strategy, and the ideas shaping modern businesses.',
       headlineLines: ['A broken thesis', 'can teach more,', 'than the', 'successful outcome.'],
-      ctaPrimaryLabel: 'Explore Wisdom', ctaPrimaryHref: '/wisdom',
-      ctaSecondaryLabel: 'Read Latest', ctaSecondaryHref: '/blog',
+      ctaPrimaryLabel: 'Read Latest', ctaPrimaryHref: '/blog',
+      ctaSecondaryLabel: '', ctaSecondaryHref: '',
     },
-    marquee: ['Company Analyses', 'Business Strategy', 'Industry Research', 'Founder Perspectives', 'Venture Capital', 'Lessons from Failure', 'Editorial', 'Innovation'],
+    marquee: [],
     sections: [
-      { eyebrow: '01 — Fresh', title: 'Latest Articles', description: 'The most recent pieces across every category.', href: '/blog' },
-      { eyebrow: '02 — Deep Dives', title: 'Company Analyses', description: 'Deep dives into how successful companies operate and compete.', href: '/wisdom/company-analyses' },
-      { eyebrow: '03 — Strategy', title: 'Business Strategy', description: 'Analysis of strategic decisions and competitive positioning.', href: '/wisdom/business-strategy' },
-      { eyebrow: '04 — Research', title: 'Industry Research', description: 'Market trends, dynamics, and sector-specific insights.', href: '/wisdom/industry-research' },
-      { eyebrow: '05 — Leadership', title: 'Founder Perspectives', description: 'Leadership lessons and founder decision-making frameworks.', href: '/wisdom/founder-perspectives' },
-      { eyebrow: '06 — Funding', title: 'Venture Capital', description: 'Investment trends, funding rounds, and VC ecosystem coverage.', href: '/wisdom/venture-capital' },
-      { eyebrow: '07 — Lessons', title: 'Lessons from Failure', description: 'What went wrong, why it happened, and what we can learn.', href: '/wisdom/lessons-from-failure' },
+      { eyebrow: '01 — Fresh', title: 'Latest Articles', description: 'The most recent pieces.', href: '/blog' },
     ],
   },
   blog: {
     slug: 'blog', eyebrow: 'The Journal', title: 'BLOG.',
     subtitle: 'Essays on startups, strategy, philosophy, and the founder mind.',
-  },
-  wisdom: {
-    slug: 'wisdom', eyebrow: 'Knowledge Hub', title: 'WISDOM.',
-    subtitle: 'Everything worth knowing, organized. Startup analyses, company improvement ideas, case studies, startup ideas, and failures & lessons — all in one place.',
-    searchPlaceholder: 'Search all wisdom\u2026',
   },
   footer: {
     slug: 'footer',
@@ -103,12 +74,10 @@ const DEFAULT_PAGES = {
     exploreTitle: 'Explore',
     exploreLinks: [
       { label: 'Home', href: '/' },
-      { label: 'Wisdom', href: '/wisdom' },
       { label: 'Blog', href: '/blog' },
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
     ],
-    categoriesTitle: 'Categories',
     copyright: 'FailureSays. All rights reserved.',
     rightNote: 'Made with intent, not urgency.',
   },
@@ -144,7 +113,6 @@ async function handle(request, ctx) {
     const db = await getDb()
     const posts = db.collection('posts')
     const messages = db.collection('messages')
-    const categories = db.collection('categories')
     const pages = db.collection('pages')
 
     // ---------- Health ----------
@@ -181,13 +149,6 @@ async function handle(request, ctx) {
       const items = await posts.find(q, { projection: { content: 0, blocks: 0 } }).sort({ publishedAt: -1, createdAt: -1 }).limit(limit).toArray()
       const clean = items.map(({ _id, ...rest }) => rest)
       return json({ articles: clean })
-    }
-
-    // ---------- Public: categories ----------
-    if (path === '/categories' && method === 'GET') {
-      await ensureCategories(categories)
-      const items = await categories.find({}).toArray()
-      return json({ categories: items.map(({ _id, ...r }) => r) })
     }
 
     // ---------- Public: page content (about, contact, ...) ----------
@@ -272,14 +233,14 @@ async function handle(request, ctx) {
         author = {}, relatedIds = [], showToc = true, showShare = true,
         status = 'draft', scheduledAt = null, socialImage = '', canonicalUrl = '',
       } = body
-      if (!title || !category) return bad('title and category required')
+      if (!title) return bad('title required')
       let slug = (providedSlug ? slugify(providedSlug) : slugify(title))
       let base = slug, i = 1
       while (await posts.findOne({ slug })) { slug = `${base}-${i++}` }
       const now = new Date().toISOString()
       const isPub = status === 'published'
       const doc = {
-        id: uuid(), slug, title, subtitle, articleLabel, category,
+        id: uuid(), slug, title, subtitle, articleLabel, category: category || 'blog',
         tags: Array.isArray(tags) ? tags : String(tags).split(',').map(s=>s.trim()).filter(Boolean),
         coverImage, coverImageAlt, excerpt, content, blocks: Array.isArray(blocks) ? blocks : [],
         author: { name: author.name || '', photo: author.photo || '', bio: author.bio || '' },
@@ -360,45 +321,6 @@ async function handle(request, ctx) {
       }
       if (method === 'DELETE') {
         await posts.deleteOne({ id })
-        return json({ ok: true })
-      }
-    }
-
-    // ---------- Admin: categories CRUD ----------
-    if (path === '/admin/categories' && method === 'GET') {
-      if (!isAuthed(request)) return bad('Unauthorized', 401)
-      await ensureCategories(categories)
-      const items = await categories.find({}).toArray()
-      return json({ categories: items.map(({ _id, ...r }) => r) })
-    }
-    if (path === '/admin/categories' && method === 'POST') {
-      if (!isAuthed(request)) return bad('Unauthorized', 401)
-      const body = await request.json().catch(() => ({}))
-      const { label, desc = '' } = body
-      if (!label) return bad('label required')
-      let slug = slugify(body.slug || label), base = slug, i = 1
-      while (await categories.findOne({ slug })) { slug = `${base}-${i++}` }
-      const doc = { id: uuid(), slug, label, desc }
-      await categories.insertOne(doc)
-      const { _id, ...rest } = doc
-      return json({ category: rest })
-    }
-    if (parts[0] === 'admin' && parts[1] === 'categories' && parts[2]) {
-      if (!isAuthed(request)) return bad('Unauthorized', 401)
-      const cid = parts[2]
-      if (method === 'PUT') {
-        const body = await request.json().catch(() => ({}))
-        const upd = {}
-        if (body.label !== undefined) upd.label = body.label
-        if (body.desc !== undefined) upd.desc = body.desc
-        await categories.updateOne({ id: cid }, { $set: upd })
-        const item = await categories.findOne({ id: cid })
-        if (!item) return bad('Not found', 404)
-        const { _id, ...rest } = item
-        return json({ category: rest })
-      }
-      if (method === 'DELETE') {
-        await categories.deleteOne({ id: cid })
         return json({ ok: true })
       }
     }

@@ -5,7 +5,6 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { motion } from 'framer-motion'
 import { ArrowLeft, List, X } from 'lucide-react'
-import { CATEGORY_MAP } from '@/lib/brand'
 import BlockRenderer, { buildToc } from '@/components/article/blocks'
 import MetricsHero from '@/components/article/metrics-hero'
 
@@ -61,7 +60,6 @@ export default function ArticleView({ article, related = [] }) {
     )
   }
 
-  const cat = CATEGORY_MAP[article.category] || { label: article.category, slug: article.category }
   const hasBlocks = Array.isArray(article.blocks) && article.blocks.length > 0
   const showToc = article.showToc !== false && toc.length > 0
   const author = article.author || {}
@@ -71,8 +69,8 @@ export default function ArticleView({ article, related = [] }) {
       {/* HEADER — centered editorial */}
       <div className="container-editorial-wide pt-6 md:pt-10 pb-6">
         <div className="max-w-[860px] mx-auto text-center">
-          <Link href={`/wisdom/${cat.slug}`} className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-muted link-underline">
-            <ArrowLeft className="w-3 h-3" /> {article.articleLabel || cat.label}
+          <Link href="/blog" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-muted link-underline">
+            <ArrowLeft className="w-3 h-3" /> {article.articleLabel || 'Blog'}
           </Link>
           <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}
             className="display uppercase mt-6 leading-[0.95]" style={{ fontSize: 'clamp(2.2rem, 6vw, 4.75rem)' }}>
@@ -131,7 +129,6 @@ export default function ArticleView({ article, related = [] }) {
 
           <div className="mt-16 pt-8 border-t border-rule flex items-center justify-between">
             <Link href="/blog" className="text-xs uppercase tracking-[0.24em] link-underline">← All essays</Link>
-            <Link href={`/wisdom/${cat.slug}`} className="text-xs uppercase tracking-[0.24em] link-underline">More in {cat.label} →</Link>
           </div>
         </div>
 
@@ -149,8 +146,7 @@ export default function ArticleView({ article, related = [] }) {
                     </div>
                   )}
                   <div className="p-5">
-                    <span className="badge-cat">{CATEGORY_MAP[r.category]?.label || r.category}</span>
-                    <h4 className="mt-3 text-lg font-semibold leading-tight">{r.title}</h4>
+                    <h4 className="text-lg font-semibold leading-tight">{r.title}</h4>
                   </div>
                 </Link>
               ))}

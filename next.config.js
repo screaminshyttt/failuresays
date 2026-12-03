@@ -23,6 +23,13 @@ const nextConfig = {
     maxInactiveAge: 10000,
     pagesBufferLength: 2,
   },
+  // Wisdom and its category pages were removed; send old links to the blog.
+  async redirects() {
+    return [
+      { source: '/wisdom', destination: '/blog', permanent: false },
+      { source: '/wisdom/:path*', destination: '/blog', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

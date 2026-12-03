@@ -5,6 +5,7 @@ import SiteNav from '@/components/site-nav'
 import SiteFooter from '@/components/site-footer'
 import PageTransition from '@/components/page-transition'
 import { Toaster } from 'sonner'
+import { getPageContent } from '@/lib/page-content'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const bebas = Bebas_Neue({ subsets: ['latin'], weight: '400', variable: '--font-bebas', display: 'swap' })
@@ -23,7 +24,11 @@ export const metadata = {
   },
 }
 
-export default function RootLayout({ children }) {
+// Render on every request so saved CMS text (e.g. the footer) is in the HTML straight away.
+export const dynamic = 'force-dynamic'
+
+export default async function RootLayout({ children }) {
+  const initialFooter = await getPageContent('footer')
   return (
     <html lang="en" className={`${inter.variable} ${bebas.variable}`}>
       <head>
@@ -33,7 +38,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <SiteNav />
           <PageTransition>{children}</PageTransition>
-          <SiteFooter />
+          <SiteFooter initialFooter={initialFooter} />
           <Toaster position="bottom-right" theme="light" />
         </Providers>
       </body>
