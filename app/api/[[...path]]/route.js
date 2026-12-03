@@ -72,7 +72,7 @@ const DEFAULT_PAGES = {
     hero: {
       eyebrow: 'FailureSays \u00b7 Est. 2025',
       intro: 'Startup thinking, business analysis, and lessons hidden inside failure.',
-      headlineLines: ['The harder you try', 'to avoid failure,', 'the longer it owns you.'],
+      headlineLines: [],
       ctaPrimaryLabel: 'Explore Wisdom', ctaPrimaryHref: '/wisdom',
       ctaSecondaryLabel: 'Read Latest', ctaSecondaryHref: '/blog',
     },
@@ -99,7 +99,7 @@ const DEFAULT_PAGES = {
   footer: {
     slug: 'footer',
     tagline: 'A premium editorial publication for founders, operators, investors, and lifelong learners.',
-    quote: 'The harder you try to avoid failure, the longer it owns you.',
+    quote: '',
     exploreTitle: 'Explore',
     exploreLinks: [
       { label: 'Home', href: '/' },

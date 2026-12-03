@@ -5,7 +5,7 @@ import { CATEGORIES, FOOTER_MARK, FOOTER_WORDMARK } from '@/lib/brand'
 
 const FOOTER_DEFAULTS = {
   tagline: 'A premium editorial publication for founders, operators, investors, and lifelong learners.',
-  quote: 'The harder you try to avoid failure, the longer it owns you.',
+  quote: '',
   exploreTitle: 'Explore',
   exploreLinks: [
     { label: 'Home', href: '/' },

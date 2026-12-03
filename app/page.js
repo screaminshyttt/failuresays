@@ -27,7 +27,7 @@ const HOME_DEFAULTS = {
   hero: {
     eyebrow: 'FailureSays \u00b7 Est. 2025',
     intro: 'Startup thinking, business analysis, and lessons hidden inside failure.',
-    headlineLines: ['The harder you try', 'to avoid failure,', 'the longer it owns you.'],
+    headlineLines: [],
     ctaPrimaryLabel: 'Explore Wisdom', ctaPrimaryHref: '/wisdom',
     ctaSecondaryLabel: 'Read Latest', ctaSecondaryHref: '/blog',
   },
@@ -75,13 +75,6 @@ export default function Home() {
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
                 <div className="eyebrow-accent">{hero.eyebrow}</div>
                 <p className="mt-6 text-muted text-lg max-w-lg">{hero.intro}</p>
-                <h1 className="display mt-8 text-[40px] xs:text-[48px] sm:text-[64px] md:text-[84px] lg:text-[96px] leading-[1.02] md:leading-[1.02] break-words">
-                  {(hero.headlineLines || []).map((ln, i, arr) => (
-                    <span key={i} className={i === arr.length - 1 ? 'text-muted' : ''}>
-                      {ln}{i < arr.length - 1 ? <br /> : null}
-                    </span>
-                  ))}
-                </h1>
                 <div className="mt-12 flex flex-wrap items-center gap-4">
                   <Link href={hero.ctaPrimaryHref || '/wisdom'} className="btn-primary">{hero.ctaPrimaryLabel} <ArrowRight className="w-4 h-4" /></Link>
                   <Link href={hero.ctaSecondaryHref || '/blog'} className="btn-ghost">{hero.ctaSecondaryLabel} <ArrowUpRight className="w-4 h-4" /></Link>
