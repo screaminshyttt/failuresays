@@ -66,3 +66,15 @@
 
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Entrance animations. Pure CSS so content is visible on first paint and
+   never waits for JavaScript; skipped for people who prefer reduced motion. */
+@keyframes fs-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fs-line-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.anim-fade-up { animation: fs-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+.anim-fade-in { animation: fs-fade-in 0.5s ease-out both; animation-delay: var(--d, 0ms); }
+.anim-line-grow { transform-origin: left; animation: fs-line-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up, .anim-fade-in, .anim-line-grow { animation: none; }
+}

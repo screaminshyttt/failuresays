@@ -1,8 +1,16 @@
 import { getDb } from '@/lib/mongodb'
 import ArticleView from '@/components/article/article-view'
 
-export const dynamic = 'force-dynamic'
+// Served from cache and refreshed in the background every minute; saving in
+// the CMS refreshes it immediately (see revalidatePath in the API route).
+export const revalidate = 60
 export const runtime = 'nodejs'
+
+// No articles are built ahead of time; each one is rendered on its first visit
+// and then served from cache like the other pages.
+export async function generateStaticParams() {
+  return []
+}
 
 function visibility() {
   const now = new Date().toISOString()
