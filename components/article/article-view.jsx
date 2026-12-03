@@ -3,7 +3,6 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { motion } from 'framer-motion'
 import { ArrowLeft, List, X } from 'lucide-react'
 import BlockRenderer, { buildToc } from '@/components/article/blocks'
 import MetricsHero from '@/components/article/metrics-hero'
@@ -72,10 +71,10 @@ export default function ArticleView({ article, related = [] }) {
           <Link href="/blog" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-muted link-underline">
             <ArrowLeft className="w-3 h-3" /> {article.articleLabel || 'Blog'}
           </Link>
-          <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}
-            className="display uppercase mt-6 leading-[0.95]" style={{ fontSize: 'clamp(2.2rem, 6vw, 4.75rem)' }}>
+          <h1
+            className="display uppercase mt-6 leading-[0.95] anim-fade-up" style={{ fontSize: 'clamp(2.2rem, 6vw, 4.75rem)' }}>
             {article.title}
-          </motion.h1>
+          </h1>
           {article.subtitle && <p className="mt-6 text-lg md:text-xl text-muted leading-relaxed max-w-2xl mx-auto">{article.subtitle}</p>}
 
           <div className="mt-8 inline-flex flex-col items-center">

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { getDb } from '@/lib/mongodb'
 import { isAuthed, signToken } from '@/lib/auth'
 import { slugify, readingTime } from '@/lib/slug'
@@ -316,8 +317,23 @@ async function handle(request, ctx) {
   }
 }
 
+// Public pages are cached (see `revalidate` in the page files). Whenever an
+// admin change succeeds, refresh every page so it shows up right away.
+async function handleAndRevalidate(request, ctx) {
+  const res = await handle(request, ctx)
+  try {
+    const { pathname } = new URL(request.url)
+    if (request.method !== 'GET' && pathname.startsWith('/api/admin/') && res.status < 400) {
+      revalidatePath('/', 'layout')
+    }
+  } catch (e) {
+    console.error('revalidate failed', e)
+  }
+  return res
+}
+
 export const GET = handle
-export const POST = handle
-export const PUT = handle
-export const DELETE = handle
-export const PATCH = handle
+export const POST = handleAndRevalidate
+export const PUT = handleAndRevalidate
+export const DELETE = handleAndRevalidate
+export const PATCH = handleAndRevalidate

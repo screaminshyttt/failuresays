@@ -24,8 +24,9 @@ export const metadata = {
   },
 }
 
-// Render on every request so saved CMS text (e.g. the footer) is in the HTML straight away.
-export const dynamic = 'force-dynamic'
+// Served from cache and refreshed in the background every minute; saving in
+// the CMS refreshes it immediately (see revalidatePath in the API route).
+export const revalidate = 60
 
 export default async function RootLayout({ children }) {
   const initialFooter = await getPageContent('footer')

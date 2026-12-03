@@ -6,8 +6,8 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import AnimatedMark from '@/components/animated-mark'
 import ArticleCard, { EmptyState } from '@/components/article-card'
 
-const FadeUp = ({ children, delay = 0 }) => (
-  <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.7, delay, ease: [0.22,1,0.36,1] }}>
+const FadeUp = ({ children, delay = 0, className = '' }) => (
+  <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.7, delay, ease: [0.22,1,0.36,1] }}>
     {children}
   </motion.div>
 )
@@ -77,18 +77,18 @@ export default function HomePage({ initialPage = null, initialArticles = null })
         <div className="container-editorial pt-4 md:pt-6 pb-24 md:pb-32">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 relative">
-              <motion.div initial={initialPage ? false : { opacity: 0, y: 20 }} animate={content.ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ duration: 0.8 }}>
-                <div className="eyebrow-accent">{hero.eyebrow}</div>
-                <p className="mt-6 text-muted text-lg max-w-lg">{hero.intro}</p>
+              <div className={content.ready ? '' : 'invisible'}>
+                <div className="eyebrow-accent anim-fade-up" style={{ '--d': '0ms' }}>{hero.eyebrow}</div>
+                <p className="mt-6 text-muted text-lg max-w-lg anim-fade-up" style={{ '--d': '60ms' }}>{hero.intro}</p>
                 <h1 className="display mt-8 text-[40px] xs:text-[48px] sm:text-[64px] md:text-[84px] lg:text-[96px] leading-[1.02] md:leading-[1.02] break-words">
                   {(hero.headlineLines || []).map((ln, i, arr) => (
-                    <span key={i} className={i === arr.length - 1 ? 'text-muted' : ''}>
-                      {ln}{i < arr.length - 1 ? <br /> : null}
+                    <span key={i} className={`block anim-fade-up ${i === arr.length - 1 ? 'text-muted' : ''}`} style={{ '--d': `${120 + i * 70}ms` }}>
+                      {ln}
                     </span>
                   ))}
                 </h1>
                 {heroButtons.length > 0 && (
-                  <div className="mt-12 flex flex-wrap items-center gap-4">
+                  <div className="mt-12 flex flex-wrap items-center gap-4 anim-fade-up" style={{ '--d': `${160 + (hero.headlineLines || []).length * 70}ms` }}>
                     {heroButtons.map((btn, i) => (
                       <Link key={i} href={btn.href} className={i === 0 ? 'btn-primary' : 'btn-ghost'}>
                         {btn.label} {i === 0 ? <ArrowRight className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
@@ -96,9 +96,9 @@ export default function HomePage({ initialPage = null, initialArticles = null })
                     ))}
                   </div>
                 )}
-              </motion.div>
+              </div>
             </div>
-            <div className="lg:col-span-5 relative flex justify-center">
+            <div className="lg:col-span-5 relative flex justify-center anim-fade-in" style={{ '--d': '150ms' }}>
               <AnimatedMark size={520} />
             </div>
           </div>
@@ -139,7 +139,11 @@ function LatestGrid({ articles, loading }) {
   if (!articles.length) return <EmptyState />
   return (
     <div className="grid md:grid-cols-3 gap-6">
-      {articles.slice(0, 3).map(a => <ArticleCard key={a.id} article={a} variant="row" />)}
+      {articles.slice(0, 3).map((a, i) => (
+        <FadeUp key={a.id} delay={i * 0.08} className="h-full">
+          <ArticleCard article={a} variant="row" />
+        </FadeUp>
+      ))}
     </div>
   )
 }
