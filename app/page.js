@@ -25,9 +25,9 @@ function useArticles() {
 
 const HOME_DEFAULTS = {
   hero: {
-    eyebrow: 'FailureSays \u00b7 Est. 2025',
-    intro: 'Startup thinking, business analysis, and lessons hidden inside failure.',
-    headlineLines: ['The harder you try', 'to avoid failure,', 'the longer it owns you.'],
+    eyebrow: 'FailureSays \u00b7 Est. 2026',
+    intro: 'Venture capital, startup strategy, and the ideas shaping modern businesses.',
+    headlineLines: ['A broken thesis', 'can teach more,', 'than the', 'successful outcome.'],
     ctaPrimaryLabel: 'Explore Wisdom', ctaPrimaryHref: '/wisdom',
     ctaSecondaryLabel: 'Read Latest', ctaSecondaryHref: '/blog',
   },
@@ -45,6 +45,9 @@ const HOME_DEFAULTS = {
 
 function useHomeContent() {
   const [content, setContent] = useState(HOME_DEFAULTS)
+  // Hide CMS-driven text until the saved version arrives, so the built-in
+  // defaults never flash on screen before being replaced.
+  const [ready, setReady] = useState(false)
   useEffect(() => {
     fetch('/api/pages/home').then(r => r.json()).then(d => {
       const p = d?.page
@@ -54,9 +57,9 @@ function useHomeContent() {
         marquee: Array.isArray(p.marquee) && p.marquee.length ? p.marquee : HOME_DEFAULTS.marquee,
         sections: Array.isArray(p.sections) && p.sections.length ? p.sections : HOME_DEFAULTS.sections,
       })
-    }).catch(() => {})
+    }).catch(() => {}).finally(() => setReady(true))
   }, [])
-  return content
+  return { ...content, ready }
 }
 
 export default function Home() {
@@ -72,7 +75,7 @@ export default function Home() {
         <div className="container-editorial pt-4 md:pt-6 pb-24 md:pb-32">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 relative">
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={content.ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ duration: 0.8 }}>
                 <div className="eyebrow-accent">{hero.eyebrow}</div>
                 <p className="mt-6 text-muted text-lg max-w-lg">{hero.intro}</p>
                 <h1 className="display mt-8 text-[40px] xs:text-[48px] sm:text-[64px] md:text-[84px] lg:text-[96px] leading-[1.02] md:leading-[1.02] break-words">

@@ -5,7 +5,7 @@ import { CATEGORIES, FOOTER_MARK, FOOTER_WORDMARK } from '@/lib/brand'
 
 const FOOTER_DEFAULTS = {
   tagline: 'A premium editorial publication for founders, operators, investors, and lifelong learners.',
-  quote: 'The harder you try to avoid failure, the longer it owns you.',
+  quote: '',
   exploreTitle: 'Explore',
   exploreLinks: [
     { label: 'Home', href: '/' },
@@ -22,6 +22,7 @@ const FOOTER_DEFAULTS = {
 export default function SiteFooter() {
   const year = new Date().getFullYear()
   const [f, setF] = useState(FOOTER_DEFAULTS)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     fetch('/api/pages/footer').then(r => r.json()).then(d => {
@@ -32,7 +33,7 @@ export default function SiteFooter() {
         ...p,
         exploreLinks: Array.isArray(p.exploreLinks) && p.exploreLinks.length ? p.exploreLinks : FOOTER_DEFAULTS.exploreLinks,
       })
-    }).catch(() => {})
+    }).catch(() => {}).finally(() => setReady(true))
   }, [])
 
   return (
@@ -67,6 +68,7 @@ export default function SiteFooter() {
                 />
               </span>
             </div>
+            <div className={`transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}>
             <p className="mt-8 text-paper/70 text-lg max-w-md leading-relaxed">
               {f.tagline}
             </p>
@@ -75,6 +77,7 @@ export default function SiteFooter() {
                 &ldquo;{f.quote}&rdquo;
               </blockquote>
             )}
+            </div>
           </div>
           <div className="md:col-span-3">
             <div className="eyebrow text-paper/60">{f.exploreTitle}</div>
