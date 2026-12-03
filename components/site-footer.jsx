@@ -11,7 +11,6 @@ const FOOTER_DEFAULTS = {
     { label: 'Home', href: '/' },
     { label: 'Blog', href: '/blog' },
     { label: 'About', href: '/about' },
-    { label: 'Contact', href: '/contact' },
   ],
   copyright: 'FailureSays. All rights reserved.',
   rightNote: 'Made with intent, not urgency.',
@@ -22,8 +21,8 @@ function mergeFooter(p) {
     ...FOOTER_DEFAULTS,
     ...p,
     exploreLinks: (Array.isArray(p.exploreLinks) && p.exploreLinks.length ? p.exploreLinks : FOOTER_DEFAULTS.exploreLinks)
-      // Wisdom was removed, so drop any saved link that still points there.
-      .filter(l => !(l.href || '').startsWith('/wisdom')),
+      // Wisdom and Contact were removed, so drop any saved link that still points there.
+      .filter(l => !['/wisdom', '/contact'].some(p => (l.href || '').startsWith(p))),
   }
 }
 

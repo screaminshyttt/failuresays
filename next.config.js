@@ -28,6 +28,8 @@ const nextConfig = {
     return [
       { source: '/wisdom', destination: '/blog', permanent: false },
       { source: '/wisdom/:path*', destination: '/blog', permanent: false },
+      // Contact page was removed.
+      { source: '/contact', destination: '/', permanent: false },
     ];
   },
   async headers() {

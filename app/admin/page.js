@@ -92,7 +92,7 @@ function Login({ onLogin }) {
 function Shell({ token, onLogout }) {
   const [tab, setTab] = useState('overview') // overview | articles | pages
   const [editing, setEditing] = useState(null) // null | {id?}
-  const [pageSlug, setPageSlug] = useState(null) // 'about' | 'contact' | null
+  const [pageSlug, setPageSlug] = useState(null) // 'about' | null
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -250,12 +250,11 @@ function Articles({ token, posts, loading, onEdit, onNew, refresh }) {
   )
 }
 
-/* ------------------------------- Pages (About / Contact) ------------------------------- */
+/* ------------------------------- Pages (About) ------------------------------- */
 const PAGE_DEFS = [
   { slug: 'home', name: 'Home', desc: 'Hero text & buttons, and the latest-articles section title.' },
   { slug: 'blog', name: 'Blog', desc: 'Blog listing hero: eyebrow, title, subtitle.' },
   { slug: 'about', name: 'About', desc: 'Hero + editorial content blocks.' },
-  { slug: 'contact', name: 'Contact', desc: 'Hero, email, socials, contact form + blocks.' },
   { slug: 'footer', name: 'Footer', desc: 'Global footer tagline, quote, links & copyright.' },
 ]
 function Pages({ onEdit }) {
@@ -459,11 +458,9 @@ function HomeEditor({ token, onClose }) {
             <div key={i} className="bg-white border border-gray-200 p-4 space-y-3">
               <div className="text-[11px] uppercase tracking-[0.14em] text-gray-500">Section {i + 1} <span className="text-gray-400 normal-case">· {HOME_SECTION_FEEDS[i] || 'Article grid'}</span></div>
               <div className="grid sm:grid-cols-2 gap-3">
-                <Field label="Eyebrow (e.g. 01 — Fresh)"><input value={s.eyebrow || ''} onChange={e => setSec(i, 'eyebrow', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
                 <Field label="View-all link"><input value={s.href || ''} onChange={e => setSec(i, 'href', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
               </div>
               <Field label="Title"><input value={s.title || ''} onChange={e => setSec(i, 'title', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-base font-semibold" /></Field>
-              <Field label="Description"><textarea rows={2} value={s.description || ''} onChange={e => setSec(i, 'description', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
             </div>
           ))}
         </section>
