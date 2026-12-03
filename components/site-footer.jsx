@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { CATEGORIES, FOOTER_MARK, FOOTER_WORDMARK } from '@/lib/brand'
+import { FOOTER_MARK, FOOTER_WORDMARK } from '@/lib/brand'
 
 const FOOTER_DEFAULTS = {
   tagline: 'A premium editorial publication for founders, operators, investors, and lifelong learners.',
@@ -9,12 +9,10 @@ const FOOTER_DEFAULTS = {
   exploreTitle: 'Explore',
   exploreLinks: [
     { label: 'Home', href: '/' },
-    { label: 'Wisdom', href: '/wisdom' },
     { label: 'Blog', href: '/blog' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ],
-  categoriesTitle: 'Categories',
   copyright: 'FailureSays. All rights reserved.',
   rightNote: 'Made with intent, not urgency.',
 }
@@ -31,7 +29,9 @@ export default function SiteFooter() {
       setF({
         ...FOOTER_DEFAULTS,
         ...p,
-        exploreLinks: Array.isArray(p.exploreLinks) && p.exploreLinks.length ? p.exploreLinks : FOOTER_DEFAULTS.exploreLinks,
+        exploreLinks: (Array.isArray(p.exploreLinks) && p.exploreLinks.length ? p.exploreLinks : FOOTER_DEFAULTS.exploreLinks)
+          // Wisdom was removed, so drop any saved link that still points there.
+          .filter(l => !(l.href || '').startsWith('/wisdom')),
       })
     }).catch(() => {}).finally(() => setReady(true))
   }, [])
@@ -40,7 +40,7 @@ export default function SiteFooter() {
     <footer className="bg-black text-paper mt-24">
       <div className="container-editorial py-20">
         <div className="grid md:grid-cols-12 gap-12">
-          <div className="md:col-span-5">
+          <div className="md:col-span-8">
             <div className="flex items-center gap-4">
               <span
                 className="inline-flex items-center justify-center overflow-hidden shrink-0"
@@ -79,19 +79,11 @@ export default function SiteFooter() {
             )}
             </div>
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <div className="eyebrow text-paper/60">{f.exploreTitle}</div>
             <ul className="mt-5 space-y-3 text-sm">
               {(f.exploreLinks || []).map((l, i) => (
                 <li key={i}><Link className="hover:text-lime" href={l.href || '#'}>{l.label}</Link></li>
-              ))}
-            </ul>
-          </div>
-          <div className="md:col-span-4">
-            <div className="eyebrow text-paper/60">{f.categoriesTitle}</div>
-            <ul className="mt-5 space-y-3 text-sm">
-              {CATEGORIES.filter(c => c.slug !== 'blog').map(c => (
-                <li key={c.slug}><Link className="hover:text-lime" href={`/wisdom/${c.slug}`}>{c.label}</Link></li>
               ))}
             </ul>
           </div>

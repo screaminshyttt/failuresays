@@ -71,7 +71,7 @@ export default function ArticleView({ article, related = [] }) {
       {/* HEADER — centered editorial */}
       <div className="container-editorial-wide pt-6 md:pt-10 pb-6">
         <div className="max-w-[860px] mx-auto text-center">
-          <Link href={`/wisdom/${cat.slug}`} className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-muted link-underline">
+          <Link href="/blog" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-muted link-underline">
             <ArrowLeft className="w-3 h-3" /> {article.articleLabel || cat.label}
           </Link>
           <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}
@@ -131,7 +131,6 @@ export default function ArticleView({ article, related = [] }) {
 
           <div className="mt-16 pt-8 border-t border-rule flex items-center justify-between">
             <Link href="/blog" className="text-xs uppercase tracking-[0.24em] link-underline">← All essays</Link>
-            <Link href={`/wisdom/${cat.slug}`} className="text-xs uppercase tracking-[0.24em] link-underline">More in {cat.label} →</Link>
           </div>
         </div>
 

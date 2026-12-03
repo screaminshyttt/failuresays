@@ -4,9 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-import { CATEGORIES, NAV_MARK, NAV_WORDMARK } from '@/lib/brand'
-
-const wisdomItems = CATEGORIES.filter(c => c.slug !== 'blog')
+import { NAV_MARK, NAV_WORDMARK } from '@/lib/brand'
 
 function NavLink({ href, active, children }) {
   return (
@@ -28,7 +26,6 @@ export default function SiteNav() {
   const isActive = (href) => href === '/' ? pathname === '/' : pathname.startsWith(href)
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [wisdomOpen, setWisdomOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -65,36 +62,6 @@ export default function SiteNav() {
         {/* Menu - absolutely centered with respect to the WHOLE bar (desktop only) */}
         <nav className="hidden lg:flex items-center gap-7 xl:gap-9 text-[12px] xl:text-[13px] uppercase tracking-[0.2em] absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           <NavLink href="/" active={isActive('/')}>Home</NavLink>
-          <div
-            className="relative"
-            onMouseEnter={() => setWisdomOpen(true)}
-            onMouseLeave={() => setWisdomOpen(false)}
-          >
-            <NavLink href="/wisdom" active={isActive('/wisdom')}>Wisdom</NavLink>
-            <AnimatePresence>
-              {wisdomOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute left-1/2 -translate-x-1/2 top-full pt-4 w-[280px]"
-                >
-                  <div className="bg-paper text-ink border border-rule p-2">
-                    {wisdomItems.map(c => (
-                      <Link
-                        key={c.slug}
-                        href={`/wisdom/${c.slug}`}
-                        className="block px-4 py-3 text-[12px] tracking-[0.18em] hover:bg-limeSoft transition-colors"
-                      >
-                        {c.label}
-                      </Link>
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
           <NavLink href="/blog" active={isActive('/blog')}>Blog</NavLink>
           <NavLink href="/about" active={isActive('/about')}>About</NavLink>
           <NavLink href="/contact" active={isActive('/contact')}>Contact</NavLink>
@@ -123,17 +90,6 @@ export default function SiteNav() {
           >
             <div className="container-editorial py-6 flex flex-col gap-4 text-sm uppercase tracking-[0.2em]">
               <Link href="/" onClick={() => setOpen(false)}>Home</Link>
-              <Link href="/wisdom" onClick={() => setOpen(false)}>Wisdom</Link>
-              {wisdomItems.map(c => (
-                <Link
-                  key={c.slug}
-                  href={`/wisdom/${c.slug}`}
-                  onClick={() => setOpen(false)}
-                  className="pl-4 text-xs text-paper/70"
-                >
-                  {c.label}
-                </Link>
-              ))}
               <Link href="/blog" onClick={() => setOpen(false)}>Blog</Link>
               <Link href="/about" onClick={() => setOpen(false)}>About</Link>
               <Link href="/contact" onClick={() => setOpen(false)}>Contact</Link>

@@ -110,7 +110,7 @@ function Shell({ token, onLogout }) {
   if (pageSlug) {
     if (pageSlug === 'home') return <HomeEditor token={token} onClose={() => setPageSlug(null)} />
     if (pageSlug === 'footer') return <FooterEditor token={token} onClose={() => setPageSlug(null)} />
-    if (pageSlug === 'blog' || pageSlug === 'wisdom') return <SimplePageEditor token={token} slug={pageSlug} onClose={() => setPageSlug(null)} />
+    if (pageSlug === 'blog') return <SimplePageEditor token={token} slug={pageSlug} onClose={() => setPageSlug(null)} />
     return <PageEditor token={token} slug={pageSlug} onClose={() => setPageSlug(null)} />
   }
   if (editing !== null) {
@@ -298,9 +298,8 @@ function Categories({ token, cats, refresh }) {
 
 /* ------------------------------- Pages (About / Contact) ------------------------------- */
 const PAGE_DEFS = [
-  { slug: 'home', name: 'Home', desc: 'Hero text & buttons, marquee words, and the 7 section titles.' },
+  { slug: 'home', name: 'Home', desc: 'Hero text & buttons, and the latest-articles section title.' },
   { slug: 'blog', name: 'Blog', desc: 'Blog listing hero: eyebrow, title, subtitle.' },
-  { slug: 'wisdom', name: 'Wisdom', desc: 'Wisdom hub hero + search placeholder.' },
   { slug: 'about', name: 'About', desc: 'Hero + editorial content blocks.' },
   { slug: 'contact', name: 'Contact', desc: 'Hero, email, socials, contact form + blocks.' },
   { slug: 'footer', name: 'Footer', desc: 'Global footer tagline, quote, links & copyright.' },
@@ -411,15 +410,7 @@ function PageEditor({ token, slug, onClose }) {
 }
 
 /* ------------------------------- Home page editor ------------------------------- */
-const HOME_SECTION_FEEDS = [
-  'Latest articles (all categories)',
-  'Company Analyses grid',
-  'Business Strategy grid',
-  'Industry Research grid',
-  'Founder Perspectives grid',
-  'Venture Capital grid',
-  'Lessons from Failure grid',
-]
+const HOME_SECTION_FEEDS = ['Latest articles']
 
 function HomeEditor({ token, onClose }) {
   const [form, setForm] = useState(null)
@@ -449,7 +440,6 @@ function HomeEditor({ token, onClose }) {
   const setLine = (i, v) => { const a = [...lines]; a[i] = v; setHero('headlineLines', a) }
   const addLine = () => setHero('headlineLines', [...lines, ''])
   const delLine = (i) => setHero('headlineLines', lines.filter((_, x) => x !== i))
-  const setMarq = (i, v) => { const a = [...form.marquee]; a[i] = v; setForm(f => ({ ...f, marquee: a })); setDirty(true) }
   const setSec = (i, k, v) => { const a = form.sections.map(x => ({ ...x })); a[i] = { ...a[i], [k]: v }; setForm(f => ({ ...f, sections: a })); setDirty(true) }
 
   async function save() {
@@ -457,7 +447,7 @@ function HomeEditor({ token, onClose }) {
     try {
       const clean = {
         ...form,
-        marquee: form.marquee.map(s => String(s).trim()).filter(Boolean),
+        marquee: [],
         hero: { ...form.hero, headlineLines: lines.map(l => String(l)).filter(l => l.trim().length) },
       }
       await api('/admin/pages/home', { method: 'PUT', body: JSON.stringify(clean) }, token)
@@ -501,31 +491,17 @@ function HomeEditor({ token, onClose }) {
           <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Hero buttons</div>
           <div className="grid sm:grid-cols-2 gap-3">
             <Field label="Primary button label"><input value={form.hero.ctaPrimaryLabel} onChange={e => setHero('ctaPrimaryLabel', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
-            <Field label="Primary button link"><input value={form.hero.ctaPrimaryHref} onChange={e => setHero('ctaPrimaryHref', e.target.value)} placeholder="/wisdom" className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
+            <Field label="Primary button link"><input value={form.hero.ctaPrimaryHref} onChange={e => setHero('ctaPrimaryHref', e.target.value)} placeholder="/blog" className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
             <Field label="Secondary button label"><input value={form.hero.ctaSecondaryLabel} onChange={e => setHero('ctaSecondaryLabel', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
             <Field label="Secondary button link"><input value={form.hero.ctaSecondaryHref} onChange={e => setHero('ctaSecondaryHref', e.target.value)} placeholder="/blog" className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
           </div>
         </section>
 
-        {/* MARQUEE */}
-        <section className="bg-white border border-gray-200 p-5 space-y-3">
-          <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Scrolling marquee words</div>
-          <div className="flex flex-wrap gap-2">
-            {form.marquee.map((w, i) => (
-              <div key={i} className="flex items-center gap-1 border border-gray-300">
-                <input value={w} onChange={e => setMarq(i, e.target.value)} className="px-2 py-1.5 text-sm w-40 outline-none" />
-                <button onClick={() => { setForm(f => ({ ...f, marquee: f.marquee.filter((_, x) => x !== i) })); setDirty(true) }} className="px-1.5 text-gray-400 hover:text-red-600"><X className="w-4 h-4" /></button>
-              </div>
-            ))}
-          </div>
-          <button onClick={() => { setForm(f => ({ ...f, marquee: [...f.marquee, ''] })); setDirty(true) }} className="text-xs text-gray-500 hover:text-black">+ Add word</button>
-        </section>
-
         {/* SECTIONS */}
         <section className="space-y-3">
           <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Content sections</div>
-          <p className="text-xs text-gray-400 -mt-1">Edit the wording of each homepage section. The articles shown in each section are pulled automatically by category.</p>
-          {form.sections.map((s, i) => (
+          <p className="text-xs text-gray-400 -mt-1">Edit the wording of the latest-articles section on the homepage.</p>
+          {form.sections.slice(0, 1).map((s, i) => (
             <div key={i} className="bg-white border border-gray-200 p-4 space-y-3">
               <div className="text-[11px] uppercase tracking-[0.14em] text-gray-500">Section {i + 1} <span className="text-gray-400 normal-case">· {HOME_SECTION_FEEDS[i] || 'Article grid'}</span></div>
               <div className="grid sm:grid-cols-2 gap-3">
@@ -542,10 +518,9 @@ function HomeEditor({ token, onClose }) {
   )
 }
 
-/* ------------------------------- Simple page editor (Blog / Wisdom) ------------------------------- */
+/* ------------------------------- Simple page editor (Blog) ------------------------------- */
 const SIMPLE_PAGE_SCHEMA = {
   blog: { name: 'Blog', fields: [['eyebrow', 'Eyebrow', 'text'], ['title', 'Title', 'text'], ['subtitle', 'Subtitle', 'textarea']] },
-  wisdom: { name: 'Wisdom', fields: [['eyebrow', 'Eyebrow', 'text'], ['title', 'Title', 'text'], ['subtitle', 'Subtitle', 'textarea'], ['searchPlaceholder', 'Search box placeholder', 'text']] },
 }
 
 function SimplePageEditor({ token, slug, onClose }) {
@@ -607,7 +582,7 @@ function FooterEditor({ token, onClose }) {
   useEffect(() => {
     api('/admin/pages/footer', {}, token).then(d => {
       const p = d.page || {}
-      setForm({ tagline: '', quote: '', exploreTitle: 'Explore', exploreLinks: [], categoriesTitle: 'Categories', copyright: '', rightNote: '', ...p })
+      setForm({ tagline: '', quote: '', exploreTitle: 'Explore', exploreLinks: [], copyright: '', rightNote: '', ...p })
     }).catch(e => toast.error(e.message))
   }, [])
   useEffect(() => {
@@ -656,12 +631,6 @@ function FooterEditor({ token, onClose }) {
             </div>
           ))}
           <button onClick={() => set('exploreLinks', [...links, { label: '', href: '' }])} className="text-xs text-gray-500 hover:text-black">+ Add link</button>
-        </section>
-
-        <section className="bg-white border border-gray-200 p-5 space-y-3">
-          <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Categories column</div>
-          <Field label="Column title"><input value={form.categoriesTitle} onChange={e => set('categoriesTitle', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
-          <p className="text-xs text-gray-400">The category links are generated automatically from your Categories.</p>
         </section>
 
         <section className="bg-white border border-gray-200 p-5 space-y-4">
