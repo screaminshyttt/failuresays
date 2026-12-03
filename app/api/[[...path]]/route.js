@@ -37,18 +37,6 @@ const DEFAULT_PAGES = {
       { id: 'ab6', type: 'pullquote', data: { text: 'The future of business is written not only by the companies that succeed, but by the ideas, decisions, and lessons that shape them.', cite: '' } },
     ],
   },
-  contact: {
-    slug: 'contact', eyebrow: 'Say Hello', title: 'CONTACT.',
-    subtitle: 'For ideas, essays, collaborations, or just a conversation about failure and what it teaches.',
-    email: 'founder@failuresays.com',
-    socials: [
-      { label: 'Twitter', href: '#' },
-      { label: 'LinkedIn', href: '#' },
-      { label: 'GitHub', href: '#' },
-    ],
-    showForm: true,
-    blocks: [],
-  },
   home: {
     slug: 'home',
     hero: {
@@ -76,7 +64,6 @@ const DEFAULT_PAGES = {
       { label: 'Home', href: '/' },
       { label: 'Blog', href: '/blog' },
       { label: 'About', href: '/about' },
-      { label: 'Contact', href: '/contact' },
     ],
     copyright: 'FailureSays. All rights reserved.',
     rightNote: 'Made with intent, not urgency.',
@@ -151,7 +138,7 @@ async function handle(request, ctx) {
       return json({ articles: clean })
     }
 
-    // ---------- Public: page content (about, contact, ...) ----------
+    // ---------- Public: page content (home, about, ...) ----------
     if (parts[0] === 'pages' && parts[1] && method === 'GET') {
       const doc = await ensurePage(pages, parts[1])
       if (!doc) return bad('Not found', 404)
@@ -204,16 +191,6 @@ async function handle(request, ctx) {
         ...rest, category, categoryLabel: CATEGORY_MAP[category]?.label || category,
       }))
       return json({ results })
-    }
-
-    // ---------- Public: submit contact ----------
-    if (path === '/contact' && method === 'POST') {
-      const body = await request.json().catch(() => ({}))
-      const { name, email, subject, message } = body
-      if (!name || !email || !message) return bad('name, email, message required', 400)
-      const doc = { id: uuid(), name, email, subject: subject || '', message, createdAt: new Date().toISOString(), read: false }
-      await messages.insertOne(doc)
-      return json({ ok: true })
     }
 
     // ---------- Admin: list all posts ----------

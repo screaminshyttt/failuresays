@@ -64,7 +64,6 @@ export default function SiteNav() {
           <NavLink href="/" active={isActive('/')}>Home</NavLink>
           <NavLink href="/blog" active={isActive('/blog')}>Blog</NavLink>
           <NavLink href="/about" active={isActive('/about')}>About</NavLink>
-          <NavLink href="/contact" active={isActive('/contact')}>Contact</NavLink>
         </nav>
 
         {/* Right side - mobile menu button (visible below lg) */}
@@ -92,7 +91,6 @@ export default function SiteNav() {
               <Link href="/" onClick={() => setOpen(false)}>Home</Link>
               <Link href="/blog" onClick={() => setOpen(false)}>Blog</Link>
               <Link href="/about" onClick={() => setOpen(false)}>About</Link>
-              <Link href="/contact" onClick={() => setOpen(false)}>Contact</Link>
             </div>
           </motion.div>
         )}
