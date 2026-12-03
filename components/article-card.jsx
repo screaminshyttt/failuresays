@@ -1,10 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import { CATEGORY_MAP } from '@/lib/brand'
 
 export default function ArticleCard({ article, variant = 'default', dark = false }) {
-  const cat = CATEGORY_MAP[article.category] || { label: article.category }
 
   // Horizontal "row" card used in the Latest Articles strip (text left, image right)
   if (variant === 'row') {
@@ -12,8 +10,8 @@ export default function ArticleCard({ article, variant = 'default', dark = false
       <article className="card-editorial group overflow-hidden h-full">
         <Link href={`/blog/${article.slug}`} className="flex items-stretch h-full">
           <div className="flex-1 p-6 flex flex-col">
-            <span className="badge-cat self-start">{cat.label}</span>
-            <h3 className="mt-4 display text-2xl md:text-3xl leading-[0.95]">{article.title}</h3>
+            {article.articleLabel && <span className="badge-cat self-start">{article.articleLabel}</span>}
+            <h3 className={`${article.articleLabel ? 'mt-4' : ''} display text-2xl md:text-3xl leading-[0.95]`}>{article.title}</h3>
             {article.excerpt && (
               <p className="mt-3 text-[14px] leading-relaxed text-muted line-clamp-3">{article.excerpt}</p>
             )}
@@ -44,7 +42,7 @@ export default function ArticleCard({ article, variant = 'default', dark = false
         )}
         <div className={`p-7 ${variant === 'large' ? 'md:p-10' : ''}`}>
           <div className="flex items-center justify-between gap-3">
-            <span className={`badge-cat ${dark ? '!bg-lime' : ''}`}>{cat.label}</span>
+            {article.articleLabel ? <span className={`badge-cat ${dark ? '!bg-lime' : ''}`}>{article.articleLabel}</span> : <span />}
             <span className={`text-[11px] uppercase tracking-[0.22em] ${dark ? 'text-paper/60' : 'text-subtle'}`}>{article.readingTime} min read</span>
           </div>
           <h3 className={`mt-4 ${variant === 'large' ? 'display text-3xl md:text-5xl leading-[0.95]' : 'display text-2xl md:text-3xl leading-[0.95]'} ${dark ? 'text-paper' : ''}`}>

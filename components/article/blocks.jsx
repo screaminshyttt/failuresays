@@ -30,8 +30,7 @@ function RelatedCard({ article }) {
         </div>
       )}
       <div className="p-5">
-        <span className="badge-cat">{article.category}</span>
-        <h4 className="mt-3 text-lg font-semibold leading-tight">{article.title}</h4>
+        <h4 className="text-lg font-semibold leading-tight">{article.title}</h4>
         <div className="mt-3 inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.2em]">Read <ArrowUpRight className="w-3 h-3 text-lime" /></div>
       </div>
     </Link>

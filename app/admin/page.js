@@ -1,10 +1,9 @@
 'use client'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { toast } from 'sonner'
-import { CATEGORIES } from '@/lib/brand'
 import {
   Plus, Edit3, Trash2, Eye, LogOut, Save, ChevronLeft, Copy, Archive, Send,
-  ArrowUp, ArrowDown, LayoutDashboard, FileText, FileEdit, Tags, Search, Monitor, Tablet, Smartphone, Clock, X,
+  ArrowUp, ArrowDown, LayoutDashboard, FileText, FileEdit, Search, Monitor, Tablet, Smartphone, Clock, X,
 } from 'lucide-react'
 import { LogoLockup } from '@/components/logo'
 import ArticleView from '@/components/article/article-view'
@@ -91,18 +90,17 @@ function Login({ onLogin }) {
 
 /* ------------------------------- Shell with sidebar ------------------------------- */
 function Shell({ token, onLogout }) {
-  const [tab, setTab] = useState('overview') // overview | articles | categories | pages
+  const [tab, setTab] = useState('overview') // overview | articles | pages
   const [editing, setEditing] = useState(null) // null | {id?}
   const [pageSlug, setPageSlug] = useState(null) // 'about' | 'contact' | null
   const [posts, setPosts] = useState([])
-  const [cats, setCats] = useState([])
   const [loading, setLoading] = useState(true)
 
   const refresh = async () => {
     setLoading(true)
     try {
-      const [p, c] = await Promise.all([api('/admin/posts', {}, token), api('/admin/categories', {}, token)])
-      setPosts(p.posts || []); setCats(c.categories || [])
+      const p = await api('/admin/posts', {}, token)
+      setPosts(p.posts || [])
     } catch (e) { toast.error(e.message) } finally { setLoading(false) }
   }
   useEffect(() => { refresh() }, [])
@@ -114,14 +112,13 @@ function Shell({ token, onLogout }) {
     return <PageEditor token={token} slug={pageSlug} onClose={() => setPageSlug(null)} />
   }
   if (editing !== null) {
-    return <Editor token={token} id={editing.id} cats={cats} posts={posts} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh() }} />
+    return <Editor token={token} id={editing.id} posts={posts} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh() }} />
   }
 
   const nav = [
     { key: 'overview', label: 'Overview', Icon: LayoutDashboard },
     { key: 'articles', label: 'Articles', Icon: FileText },
     { key: 'pages', label: 'Pages', Icon: FileEdit },
-    { key: 'categories', label: 'Categories & Tags', Icon: Tags },
   ]
 
   return (
@@ -144,10 +141,9 @@ function Shell({ token, onLogout }) {
           <button onClick={() => setEditing({})} className="inline-flex items-center gap-2 bg-black text-white px-4 py-2 text-sm"><Plus className="w-4 h-4" /> Create article</button>
         </header>
         <div className="p-6">
-          {tab === 'overview' && <Overview posts={posts} loading={loading} onNew={() => setEditing({})} onEdit={(id) => setEditing({ id })} goArticles={() => setTab('articles')} goCats={() => setTab('categories')} />}
-          {tab === 'articles' && <Articles token={token} posts={posts} cats={cats} loading={loading} onEdit={(id) => setEditing({ id })} onNew={() => setEditing({})} refresh={refresh} />}
+          {tab === 'overview' && <Overview posts={posts} loading={loading} onNew={() => setEditing({})} onEdit={(id) => setEditing({ id })} goArticles={() => setTab('articles')} />}
+          {tab === 'articles' && <Articles token={token} posts={posts} loading={loading} onEdit={(id) => setEditing({ id })} onNew={() => setEditing({})} refresh={refresh} />}
           {tab === 'pages' && <Pages onEdit={setPageSlug} />}
-          {tab === 'categories' && <Categories token={token} cats={cats} refresh={refresh} />}
         </div>
       </main>
     </div>
@@ -164,7 +160,7 @@ function Stat({ n, label, tone, loading }) {
     </div>
   )
 }
-function Overview({ posts, loading, onNew, goArticles, goCats, onEdit }) {
+function Overview({ posts, loading, onNew, goArticles, onEdit }) {
   const counts = useMemo(() => {
     const c = { published: 0, draft: 0, scheduled: 0, archived: 0 }
     posts.forEach(p => { c[statusOf(p)] = (c[statusOf(p)] || 0) + 1 })
@@ -182,7 +178,6 @@ function Overview({ posts, loading, onNew, goArticles, goCats, onEdit }) {
       <div className="flex flex-wrap gap-3">
         <button onClick={onNew} className="inline-flex items-center gap-2 bg-black text-white px-4 py-2.5 text-sm"><Plus className="w-4 h-4" /> Create article</button>
         <button onClick={goArticles} className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-2.5 text-sm"><FileText className="w-4 h-4" /> Manage articles</button>
-        <button onClick={goCats} className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-2.5 text-sm"><Tags className="w-4 h-4" /> Categories</button>
       </div>
       <div className="bg-white border border-gray-200">
         <div className="px-5 py-3 border-b border-gray-200 text-xs uppercase tracking-[0.18em] text-gray-500">Recent edits</div>
@@ -203,18 +198,15 @@ function StatusPill({ status }) {
 }
 
 /* ------------------------------- Articles list ------------------------------- */
-function Articles({ token, posts, cats, loading, onEdit, onNew, refresh }) {
+function Articles({ token, posts, loading, onEdit, onNew, refresh }) {
   const [q, setQ] = useState('')
   const [fStatus, setFStatus] = useState('all')
-  const [fCat, setFCat] = useState('all')
-  const catList = cats.length ? cats : CATEGORIES
 
   const filtered = useMemo(() => posts.filter(p => {
     if (fStatus !== 'all' && statusOf(p) !== fStatus) return false
-    if (fCat !== 'all' && p.category !== fCat) return false
     if (q) { const s = (p.title + ' ' + p.slug + ' ' + (p.author?.name || '')).toLowerCase(); if (!s.includes(q.toLowerCase())) return false }
     return true
-  }), [posts, q, fStatus, fCat])
+  }), [posts, q, fStatus])
 
   const act = async (fn, msg) => { try { await fn(); toast.success(msg); refresh() } catch (e) { toast.error(e.message) } }
   const setStatus = (p, status) => act(() => api(`/admin/posts/${p.id}`, { method: 'PUT', body: JSON.stringify({ status }) }, token), `Marked ${status}`)
@@ -230,10 +222,6 @@ function Articles({ token, posts, cats, loading, onEdit, onNew, refresh }) {
         <select value={fStatus} onChange={e => setFStatus(e.target.value)} className="border border-gray-300 bg-white px-3 py-2 text-sm">
           {['all', 'draft', 'scheduled', 'published', 'archived'].map(s => <option key={s} value={s}>{s === 'all' ? 'All statuses' : s}</option>)}
         </select>
-        <select value={fCat} onChange={e => setFCat(e.target.value)} className="border border-gray-300 bg-white px-3 py-2 text-sm">
-          <option value="all">All categories</option>
-          {catList.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}
-        </select>
       </div>
 
       <div className="bg-white border border-gray-200">
@@ -243,7 +231,7 @@ function Articles({ token, posts, cats, loading, onEdit, onNew, refresh }) {
               <div key={p.id} className="flex items-center gap-4 px-5 py-3.5 border-b border-gray-100 last:border-0 hover:bg-gray-50">
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-sm truncate">{p.title}</div>
-                  <div className="text-xs text-gray-400">/{p.slug} · {catList.find(c => c.slug === p.category)?.label || p.category} · {p.readingTime}m{p.author?.name ? ` · ${p.author.name}` : ''}</div>
+                  <div className="text-xs text-gray-400">/{p.slug} · {p.readingTime}m{p.author?.name ? ` · ${p.author.name}` : ''}</div>
                 </div>
                 <StatusPill status={statusOf(p)} />
                 <div className="flex items-center gap-1 text-gray-500">
@@ -258,40 +246,6 @@ function Articles({ token, posts, cats, loading, onEdit, onNew, refresh }) {
               </div>
             ))}
       </div>
-    </div>
-  )
-}
-
-/* ------------------------------- Categories ------------------------------- */
-function Categories({ token, cats, refresh }) {
-  const [label, setLabel] = useState('')
-  const [editingId, setEditingId] = useState(null)
-  const [editLabel, setEditLabel] = useState('')
-  const add = async () => { if (!label.trim()) return; try { await api('/admin/categories', { method: 'POST', body: JSON.stringify({ label }) }, token); setLabel(''); toast.success('Added'); refresh() } catch (e) { toast.error(e.message) } }
-  const saveEdit = async (c) => { try { await api(`/admin/categories/${c.id}`, { method: 'PUT', body: JSON.stringify({ label: editLabel }) }, token); setEditingId(null); toast.success('Saved'); refresh() } catch (e) { toast.error(e.message) } }
-  const del = async (c) => { if (!confirm('Delete category?')) return; try { await api(`/admin/categories/${c.id}`, { method: 'DELETE' }, token); toast.success('Deleted'); refresh() } catch (e) { toast.error(e.message) } }
-  return (
-    <div className="max-w-2xl space-y-4">
-      <div className="flex gap-2">
-        <input value={label} onChange={e => setLabel(e.target.value)} placeholder="New category name" className="flex-1 border border-gray-300 bg-white px-4 py-2.5 outline-none focus:border-black text-sm" />
-        <button onClick={add} className="bg-black text-white px-4 text-sm">Add</button>
-      </div>
-      <div className="bg-white border border-gray-200">
-        {cats.map(c => (
-          <div key={c.id || c.slug} className="flex items-center gap-3 px-5 py-3 border-b border-gray-100 last:border-0">
-            {editingId === c.id ? (
-              <><input value={editLabel} onChange={e => setEditLabel(e.target.value)} className="flex-1 border border-gray-300 px-3 py-1.5 text-sm" />
-                <button onClick={() => saveEdit(c)} className="text-sm text-black font-medium">Save</button>
-                <button onClick={() => setEditingId(null)} className="text-sm text-gray-400">Cancel</button></>
-            ) : (
-              <><div className="flex-1"><div className="font-medium text-sm">{c.label}</div><div className="text-xs text-gray-400">/{c.slug}</div></div>
-                <button onClick={() => { setEditingId(c.id); setEditLabel(c.label) }} className="p-1.5 text-gray-500 hover:text-black"><Edit3 className="w-4 h-4" /></button>
-                {c.id && <button onClick={() => del(c)} className="p-1.5 text-gray-500 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>}</>
-            )}
-          </div>
-        ))}
-      </div>
-      <p className="text-xs text-gray-400">Tags are added per-article in the article editor.</p>
     </div>
   )
 }
@@ -645,14 +599,14 @@ function FooterEditor({ token, onClose }) {
 
 /* ------------------------------- Editor ------------------------------- */
 const EMPTY = {
-  title: '', slug: '', category: 'startup-analyses', articleLabel: '', subtitle: '', tags: '',
+  title: '', slug: '', category: 'blog', articleLabel: '', subtitle: '', tags: '',
   author: { name: '', photo: '', bio: '' }, coverImage: '', coverImageAlt: '',
   seo: { title: '', description: '', socialImage: '', canonicalUrl: '' },
   relatedIds: [], featured: false, showToc: true, showShare: true,
   status: 'draft', scheduledAt: '', blocks: [],
 }
 
-function Editor({ token, id, cats, posts, onClose, onSaved }) {
+function Editor({ token, id, posts, onClose, onSaved }) {
   const [form, setForm] = useState(EMPTY)
   const [loading, setLoading] = useState(!!id)
   const [saving, setSaving] = useState(false)
@@ -660,7 +614,6 @@ function Editor({ token, id, cats, posts, onClose, onSaved }) {
   const [preview, setPreview] = useState(false)
   const [device, setDevice] = useState('desktop')
   const [side, setSide] = useState('content') // content | settings | seo
-  const catList = cats.length ? cats : CATEGORIES
   const savedId = useRef(id || null)
 
   useEffect(() => {
@@ -700,7 +653,6 @@ function Editor({ token, id, cats, posts, onClose, onSaved }) {
 
   async function persist(status, closeAfter = false) {
     if (!form.title.trim()) { toast.error('Title is required'); setSide('settings'); return }
-    if (!form.category) { toast.error('Category is required'); return }
     if (status === 'published' && form.blocks.length === 0 && !form.content) { toast.error('Add some content before publishing'); return }
     if (status === 'scheduled' && !form.scheduledAt) { toast.error('Pick a schedule date'); setSide('settings'); return }
     setSaving(true)
@@ -781,7 +733,6 @@ function Editor({ token, id, cats, posts, onClose, onSaved }) {
 
             {side === 'content' && (
               <div className="space-y-4">
-                <Field label="Category *"><select value={form.category} onChange={e => set('category', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm">{catList.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}</select></Field>
                 <Field label="Article label (e.g. 01 — CUSTOMER TRUST)"><input value={form.articleLabel} onChange={e => set('articleLabel', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
                 <Field label="Slug"><input value={form.slug} onChange={e => set('slug', e.target.value)} placeholder="auto from title" className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
                 <Field label="Tags (comma separated)"><input value={form.tags} onChange={e => set('tags', e.target.value)} className="w-full border border-gray-300 px-3 py-2 text-sm" /></Field>
