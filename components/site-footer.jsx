@@ -17,22 +17,28 @@ const FOOTER_DEFAULTS = {
   rightNote: 'Made with intent, not urgency.',
 }
 
-export default function SiteFooter() {
+function mergeFooter(p) {
+  return {
+    ...FOOTER_DEFAULTS,
+    ...p,
+    exploreLinks: (Array.isArray(p.exploreLinks) && p.exploreLinks.length ? p.exploreLinks : FOOTER_DEFAULTS.exploreLinks)
+      // Wisdom was removed, so drop any saved link that still points there.
+      .filter(l => !(l.href || '').startsWith('/wisdom')),
+  }
+}
+
+export default function SiteFooter({ initialFooter = null }) {
   const year = new Date().getFullYear()
-  const [f, setF] = useState(FOOTER_DEFAULTS)
-  const [ready, setReady] = useState(false)
+  // Saved content normally comes from the server with the page; if not, load it here.
+  const [f, setF] = useState(initialFooter ? mergeFooter(initialFooter) : FOOTER_DEFAULTS)
+  const [ready, setReady] = useState(!!initialFooter)
 
   useEffect(() => {
+    if (initialFooter) return
     fetch('/api/pages/footer').then(r => r.json()).then(d => {
       const p = d?.page
       if (!p) return
-      setF({
-        ...FOOTER_DEFAULTS,
-        ...p,
-        exploreLinks: (Array.isArray(p.exploreLinks) && p.exploreLinks.length ? p.exploreLinks : FOOTER_DEFAULTS.exploreLinks)
-          // Wisdom was removed, so drop any saved link that still points there.
-          .filter(l => !(l.href || '').startsWith('/wisdom')),
-      })
+      setF(mergeFooter(p))
     }).catch(() => {}).finally(() => setReady(true))
   }, [])
 
