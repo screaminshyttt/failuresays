@@ -12,7 +12,14 @@ const TOKEN_KEY = 'fs_admin_token'
 
 function useAuthToken() {
   const [token, setToken] = useState(null)
-  useEffect(() => { if (typeof window !== 'undefined') setToken(localStorage.getItem(TOKEN_KEY)) }, [])
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    setToken(localStorage.getItem(TOKEN_KEY))
+    // Logging out (or in) in one tab applies to every open admin tab.
+    const onStorage = (e) => { if (e.key === TOKEN_KEY) setToken(e.newValue) }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
   const save = (t) => { localStorage.setItem(TOKEN_KEY, t); setToken(t) }
   const clear = () => { localStorage.removeItem(TOKEN_KEY); setToken(null) }
   return { token, save, clear }
@@ -24,6 +31,12 @@ async function api(path, opts = {}, token) {
     headers: { 'Content-Type': 'application/json', ...(opts.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   })
   const data = await res.json().catch(() => ({}))
+  // Session no longer valid (logged out elsewhere, expired, or password changed):
+  // drop it and go back to the login screen.
+  if (res.status === 401 && token && typeof window !== 'undefined') {
+    localStorage.removeItem(TOKEN_KEY)
+    window.location.reload()
+  }
   if (!res.ok) throw new Error(data.error || 'Request failed')
   return data
 }
@@ -54,13 +67,21 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState(false)
 
   useEffect(() => {
-    if (!token) { setChecked(true); return }
-    api('/admin/verify', {}, token).then(d => { setAuthed(!!d.ok); setChecked(true) }).catch(() => { clear(); setChecked(true) })
+    if (!token) { setAuthed(false); setChecked(true); return }
+    api('/admin/verify', {}, token)
+      .then(d => { if (!d.ok) clear(); setAuthed(!!d.ok); setChecked(true) })
+      .catch(() => { clear(); setChecked(true) })
   }, [token])
+
+  const logout = () => {
+    clear()
+    setAuthed(false)
+    toast.success('Logged out')
+  }
 
   if (!checked) return <div className="min-h-screen grid place-items-center text-gray-500">Loading admin…</div>
   if (!authed) return <Login onLogin={t => { save(t); setAuthed(true) }} />
-  return <Shell token={token} onLogout={() => { clear(); setAuthed(false) }} />
+  return <Shell token={token} onLogout={logout} />
 }
 
 function Login({ onLogin }) {
@@ -138,7 +159,11 @@ function Shell({ token, onLogout }) {
       <main className="flex-1 min-w-0">
         <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="text-lg font-semibold capitalize">{nav.find(n => n.key === tab)?.label}</div>
-          <button onClick={() => setEditing({})} className="inline-flex items-center gap-2 bg-black text-white px-4 py-2 text-sm"><Plus className="w-4 h-4" /> Create article</button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setEditing({})} className="inline-flex items-center gap-2 bg-black text-white px-4 py-2 text-sm"><Plus className="w-4 h-4" /> Create article</button>
+            {/* The sidebar (with its Logout) is hidden on small screens, so offer it here too. */}
+            <button onClick={onLogout} className="md:hidden inline-flex items-center gap-2 border border-gray-300 bg-white px-3 py-2 text-sm" aria-label="Log out"><LogOut className="w-4 h-4" /> Logout</button>
+          </div>
         </header>
         <div className="p-6">
           {tab === 'overview' && <Overview posts={posts} loading={loading} onNew={() => setEditing({})} onEdit={(id) => setEditing({ id })} goArticles={() => setTab('articles')} />}
